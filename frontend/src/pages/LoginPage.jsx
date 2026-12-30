@@ -158,6 +158,33 @@ export default function LoginPage() {
             <div className="py-14 text-center text-sm text-slate-500">Checking system status...</div>
           ) : (
             <>
+              {/* Always-visible Mode Switcher */}
+              <div className={`mt-1 mb-5 grid gap-1 p-1 rounded-xl bg-slate-100 text-xs font-semibold ${needsAdminSetup ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                <button
+                  type="button"
+                  onClick={() => { setMode('login'); setError(''); }}
+                  className={`py-2 rounded-lg transition ${mode === 'login' ? 'bg-white text-[#0F1F4B] shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setMode('register'); setError(''); }}
+                  className={`py-2 rounded-lg transition ${mode === 'register' ? 'bg-white text-[#0F1F4B] shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                >
+                  Student Sign Up
+                </button>
+                {needsAdminSetup && (
+                  <button
+                    type="button"
+                    onClick={() => { setMode('setup'); setError(''); }}
+                    className={`py-2 rounded-lg transition ${mode === 'setup' ? 'bg-white text-indigo-700 shadow-sm' : 'text-indigo-600/80 hover:text-indigo-700'}`}
+                  >
+                    Admin Setup
+                  </button>
+                )}
+              </div>
+
               {mode === 'setup' ? (
                 <>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold mb-3">
@@ -167,36 +194,32 @@ export default function LoginPage() {
                     Create Administrator Account
                   </h2>
                   <p className="text-sm text-slate-500 mt-1">
-                    No users exist yet. Register your institution and primary administrator to get started. This screen locks permanently after setup.
+                    Register your college and primary administrator once. This unlocks <strong>Student Sign Up</strong> and permanently locks this setup tab.
                   </p>
                 </>
               ) : (
                 <>
                   <h2 className="text-2xl font-bold text-[#0F1F4B] tracking-tight">
-                    {mode === 'login' ? 'Welcome back' : 'Student sign up'}
+                    {mode === 'login' ? 'Welcome back' : 'Register new student'}
                   </h2>
                   <p className="text-sm text-slate-500 mt-1">
                     {mode === 'login'
-                      ? 'Sign in with your email/username and password.'
-                      : 'Create your account linked to your RGPV enrollment number.'}
+                      ? 'Sign in with your Admin or Student email/username and password.'
+                      : 'Create your student account linked to your RGPV enrollment number.'}
                   </p>
-
-                  <div className="mt-5 grid grid-cols-2 p-1 rounded-xl bg-slate-100 text-xs font-semibold">
-                    <button
-                      type="button"
-                      onClick={() => { setMode('login'); setError(''); }}
-                      className={`py-2 rounded-lg transition ${mode === 'login' ? 'bg-white text-[#0F1F4B] shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-                    >
-                      Sign In
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setMode('register'); setError(''); }}
-                      className={`py-2 rounded-lg transition ${mode === 'register' ? 'bg-white text-[#0F1F4B] shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-                    >
-                      Student Sign Up
-                    </button>
-                  </div>
+                  {needsAdminSetup && mode === 'register' && (
+                    <div className="mt-3 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800">
+                      First time deploying? Complete the{' '}
+                      <button
+                        type="button"
+                        onClick={() => { setMode('setup'); setError(''); }}
+                        className="font-bold underline hover:text-amber-950"
+                      >
+                        Admin Setup
+                      </button>{' '}
+                      tab once to register your college before students can sign up.
+                    </div>
+                  )}
                 </>
               )}
 
