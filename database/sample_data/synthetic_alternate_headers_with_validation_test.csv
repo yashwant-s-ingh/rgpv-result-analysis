@@ -1,0 +1,6 @@
+Roll No,Candidate Name,Dept,Sem,Session,Course Code,Course Name,Cr,Mid Sem,End Sem,Max Marks,Status,Attempt Type,Attempt
+0103EC229003,SYNTHETIC Sample C,EC,III,2023-24,EC-301,Mathematics-III,4,20,42,100,PASS,regular,1
+0103EC229003,SYNTHETIC Sample C,EC,III,2023-24,EC-303,Digital System Design,4,11,15,100,FAIL,regular,1
+0103EC229003,SYNTHETIC Sample C,EC,III,2023-24,EC-304,Electronic Devices,4,55,70,100,PASS,regular,1
+0103EC229003,SYNTHETIC Sample C,EC,III,2024-25,EC-303,Digital System Design,4,19,40,100,PASS,supplementary,2
+0103ME229004,SYNTHETIC Sample D,ME,IV,2024-25,ME-403,Theory of Machines,4,24,51,100,PASS,regular,1

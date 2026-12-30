@@ -1,0 +1,7 @@
+Enrollment Number,Student Name,Branch,Semester,Academic Year,Subject Code,Subject Name,Credits,Internal Marks,External Marks,Maximum Marks,Grade,Result Status,Exam Type,Attempt Number
+0103CS229001,SYNTHETIC Sample A,CS,3,2023-24,CS-302,Discrete Structure,4,22,45,100,B,PASS,regular,1
+0103CS229001,SYNTHETIC Sample A,CS,3,2023-24,CS-303,Data Structure,4,25,52,100,B+,PASS,regular,1
+0103CS229001,SYNTHETIC Sample A,CS,3,2023-24,CS-304,Digital Systems,4,10,14,100,F,FAIL,regular,1
+0103CS229001,SYNTHETIC Sample A,CS,3,2024-25,CS-304,Digital Systems,4,18,44,100,B,PASS,supplementary,2
+0103IT229002,SYNTHETIC Sample B,IT,3,2023-24,IT-302,Discrete Structure,4,26,56,100,A,PASS,regular,1
+0103IT229002,SYNTHETIC Sample B,IT,3,2023-24,IT-303,Data Structure,4,24,48,100,B+,PASS,regular,1
