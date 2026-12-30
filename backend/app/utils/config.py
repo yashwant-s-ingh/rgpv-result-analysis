@@ -1,14 +1,34 @@
 """Application configuration loaded from environment variables."""
 from functools import lru_cache
+import os
 from pathlib import Path
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+if IS_VERCEL:
+    os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
 BACKEND_DIR = BASE_DIR / "backend"
-REPORTS_DIR = BASE_DIR / "reports"
+REPORTS_DIR = Path("/tmp/reports") if IS_VERCEL else (BASE_DIR / "reports")
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _default_db_url() -> str:
+    if IS_VERCEL:
+        return "sqlite:////tmp/rgpv_results.db"
+    return f"sqlite:///{BACKEND_DIR / 'rgpv_results.db'}"
+
+
+def normalize_database_url(url: str) -> str:
+    """Ensure SQLAlchemy 2.0 compatibility with postgres:// URLs (Supabase/Heroku/Render)."""
+    if not url or not url.strip():
+        return _default_db_url()
+    cleaned = url.strip()
+    if cleaned.startswith("postgres://"):
+        cleaned = "postgresql://" + cleaned[len("postgres://"):]
+    return cleaned
 
 
 class Settings(BaseSettings):
@@ -19,11 +39,11 @@ class Settings(BaseSettings):
     )
 
     APP_NAME: str = "RGPV Student Result Analysis System"
-    APP_ENV: str = "development"
+    APP_ENV: str = "production" if IS_VERCEL else "development"
     DEBUG: bool = False
 
-    # Use PostgreSQL in production/Docker; falls back to SQLite when unset or unavailable.
-    DATABASE_URL: str = f"sqlite:///{BACKEND_DIR / 'rgpv_results.db'}"
+    # Use PostgreSQL (Supabase / Neon / Render) in production; falls back to SQLite when unset.
+    DATABASE_URL: str = _default_db_url()
 
     JWT_SECRET_KEY: str = "dev-only-change-in-production-rgpv-result-analytics-secret-key-2026"
     JWT_ALGORITHM: str = "HS256"
@@ -34,8 +54,16 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000"
 
     @property
+    def normalized_database_url(self) -> str:
+        return normalize_database_url(self.DATABASE_URL)
+
+    @property
     def cors_origins_list(self) -> List[str]:
-        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        origins = [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        vercel_url = os.environ.get("VERCEL_URL")
+        if vercel_url:
+            origins.append(f"https://{vercel_url}")
+        return list(dict.fromkeys(origins))
 
     @property
     def max_upload_size_bytes(self) -> int:
