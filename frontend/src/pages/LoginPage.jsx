@@ -4,12 +4,12 @@ import {
   Building2,
   Eye,
   EyeOff,
-  GraduationCap,
   Lock,
   Mail,
   ShieldCheck,
   User,
 } from 'lucide-react';
+import rgpvLogo from '../assets/rgpv-logo.jpg';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 
@@ -99,13 +99,13 @@ export default function LoginPage() {
         <div className="absolute -right-32 -top-32 w-[460px] h-[460px] rounded-full bg-indigo-600/20 blur-3xl" />
         <div className="absolute -left-24 bottom-0 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl" />
 
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/15">
-            <GraduationCap className="w-5 h-5 text-white" />
+        <div className="relative z-10 flex items-center gap-3.5">
+          <div className="w-14 h-14 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-xl shadow-black/30 ring-2 ring-white/20 shrink-0">
+            <img src={rgpvLogo} alt="RGPV Logo" className="w-full h-full object-contain" />
           </div>
           <div className="leading-tight">
-            <p className="text-base font-bold tracking-tight">RGPV Analytics</p>
-            <p className="text-[11px] text-slate-400">Result Intelligence Platform</p>
+            <p className="text-lg font-bold tracking-tight">RGPV Analytics</p>
+            <p className="text-xs text-slate-400">Result Intelligence Platform</p>
           </div>
         </div>
 
@@ -145,8 +145,8 @@ export default function LoginPage() {
       <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-[460px] bg-white rounded-3xl shadow-soft border border-slate-200/70 p-8 sm:p-9">
           <div className="lg:hidden flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[#0B1120] flex items-center justify-center">
-              <GraduationCap className="w-5 h-5 text-white" />
+            <div className="w-12 h-12 rounded-xl bg-white p-1 flex items-center justify-center shadow-sm border border-slate-200/80 shrink-0">
+              <img src={rgpvLogo} alt="RGPV Logo" className="w-full h-full object-contain" />
             </div>
             <div>
               <p className="text-base font-bold text-[#0F1F4B]">RGPV Analytics</p>
