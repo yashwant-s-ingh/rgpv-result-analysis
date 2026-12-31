@@ -74,13 +74,11 @@ app.include_router(reports.router, prefix="/api")
 
 @app.get("/api/health", tags=["System"])
 def health_check():
-    db_url = settings.normalized_database_url
-    db_type = "postgresql" if db_url.startswith("postgresql") else "sqlite"
     return {
         "status": "healthy",
         "app": settings.APP_NAME,
         "version": "2.0.0",
-        "database_engine": db_type,
+        "database_engine": settings.database_engine,
         "runtime": "vercel" if IS_VERCEL else "standard",
-        "ephemeral_storage_warning": IS_VERCEL and db_type == "sqlite",
+        "ephemeral_storage_warning": settings.ephemeral_storage_warning,
     }

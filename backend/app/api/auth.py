@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
@@ -28,6 +28,7 @@ from app.schemas.schemas import (
     TokenResponse,
     UserOut,
 )
+from app.utils.config import get_settings
 from app.utils.security import create_access_token, get_current_user, hash_password, require_admin, verify_password
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -72,12 +73,15 @@ def _parse_ay_label(label: str) -> tuple[str, int, int]:
 @router.get("/setup-status")
 def setup_status(db: Session = Depends(get_db)):
     """Check whether the deployment still needs its first administrator account."""
+    settings = get_settings()
     admin_exists = db.query(User).filter(User.role == "admin").first() is not None
     college_exists = db.query(College).first() is not None
     return {
         "needs_admin_setup": not admin_exists,
         "has_college": college_exists,
         "total_users": db.query(User).count(),
+        "database_engine": settings.database_engine,
+        "ephemeral_storage_warning": settings.ephemeral_storage_warning,
     }
 
 
@@ -100,7 +104,7 @@ def setup_first_admin(payload: AdminSetupRequest, db: Session = Depends(get_db))
             status_code=400,
             detail="Username must be 3-80 characters using letters, numbers, dots, underscores, or hyphens.",
         )
-    if db.query(User).filter(or_(User.email.ilike(email), User.username.ilike(username))).first():
+    if db.query(User).filter(or_(func.lower(User.email) == email, func.lower(User.username) == username)).first():
         raise HTTPException(status_code=409, detail="An account with that email or username already exists.")
 
     ay_label, sy, ey = _parse_ay_label(payload.academic_year_label)
@@ -151,10 +155,10 @@ def setup_first_admin(payload: AdminSetupRequest, db: Session = Depends(get_db))
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
-    identifier = payload.username_or_email.strip()
+    identifier = payload.username_or_email.strip().lower()
     user = (
         db.query(User)
-        .filter(or_(User.username.ilike(identifier), User.email.ilike(identifier)))
+        .filter(or_(func.lower(User.username) == identifier, func.lower(User.email) == identifier))
         .first()
     )
     if not user or not verify_password(payload.password, user.password_hash):
@@ -200,7 +204,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
             status_code=400,
             detail="Username must be 3-80 characters using letters, numbers, dots, underscores, or hyphens.",
         )
-    if db.query(User).filter(or_(User.email.ilike(email), User.username.ilike(username))).first():
+    if db.query(User).filter(or_(func.lower(User.email) == email, func.lower(User.username) == username)).first():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="An account with that email or username already exists.",
@@ -282,7 +286,7 @@ def update_profile(
     db: Session = Depends(get_db),
 ):
     new_email = payload.email.strip().lower()
-    dup = db.query(User).filter(User.email.ilike(new_email), User.id != current_user.id).first()
+    dup = db.query(User).filter(func.lower(User.email) == new_email, User.id != current_user.id).first()
     if dup:
         raise HTTPException(status_code=409, detail="That email address is already in use.")
     current_user.full_name = payload.full_name.strip()
@@ -326,7 +330,7 @@ def admin_create_user(
 ):
     email = payload.email.strip().lower()
     username = payload.username.strip().lower()
-    if db.query(User).filter(or_(User.email.ilike(email), User.username.ilike(username))).first():
+    if db.query(User).filter(or_(func.lower(User.email) == email, func.lower(User.username) == username)).first():
         raise HTTPException(status_code=409, detail="Email or username already exists.")
     user = User(
         email=email,

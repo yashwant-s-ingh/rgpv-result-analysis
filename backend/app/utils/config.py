@@ -16,6 +16,10 @@ REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def _default_db_url() -> str:
+    for env_key in ("POSTGRES_URL", "POSTGRES_URL_NON_POOLING"):
+        val = os.environ.get(env_key)
+        if val and val.strip():
+            return val.strip()
     if IS_VERCEL:
         return "sqlite:////tmp/rgpv_results.db"
     return f"sqlite:///{BACKEND_DIR / 'rgpv_results.db'}"
@@ -56,6 +60,14 @@ class Settings(BaseSettings):
     @property
     def normalized_database_url(self) -> str:
         return normalize_database_url(self.DATABASE_URL)
+
+    @property
+    def database_engine(self) -> str:
+        return "postgresql" if self.normalized_database_url.startswith("postgresql") else "sqlite"
+
+    @property
+    def ephemeral_storage_warning(self) -> bool:
+        return IS_VERCEL and self.database_engine == "sqlite"
 
     @property
     def cors_origins_list(self) -> List[str]:

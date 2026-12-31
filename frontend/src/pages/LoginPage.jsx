@@ -19,6 +19,7 @@ export default function LoginPage() {
 
   const [checkingSetup, setCheckingSetup] = useState(true);
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
+  const [ephemeralStorageWarning, setEphemeralStorageWarning] = useState(false);
   const [mode, setMode] = useState('login');
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -54,6 +55,7 @@ export default function LoginPage() {
     api.setupStatus()
       .then((res) => {
         setNeedsAdminSetup(Boolean(res.needs_admin_setup));
+        setEphemeralStorageWarning(Boolean(res.ephemeral_storage_warning));
         if (res.needs_admin_setup) setMode('setup');
       })
       .catch(() => {
@@ -221,6 +223,16 @@ export default function LoginPage() {
                     </div>
                   )}
                 </>
+              )}
+
+              {ephemeralStorageWarning && (
+                <div className="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900">
+                  <strong>Temporary database active:</strong> No persistent PostgreSQL{' '}
+                  <code className="font-mono">DATABASE_URL</code> is configured on Vercel. Accounts are stored in
+                  ephemeral <code className="font-mono">/tmp</code> SQLite and may disappear across cold starts or
+                  server regions, causing login to report invalid credentials. Connect a PostgreSQL database (e.g. Neon
+                  or Supabase) and set <code className="font-mono">DATABASE_URL</code> in Vercel Project Settings.
+                </div>
               )}
 
               {error && (
