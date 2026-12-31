@@ -3,6 +3,7 @@ from functools import lru_cache
 import os
 from pathlib import Path
 from typing import List
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,13 +26,25 @@ def _default_db_url() -> str:
     return f"sqlite:///{BACKEND_DIR / 'rgpv_results.db'}"
 
 
+_UNSUPPORTED_LIBPQ_PARAMS = {"supa", "pgbouncer", "connection_limit"}
+
+
 def normalize_database_url(url: str) -> str:
-    """Ensure SQLAlchemy 2.0 compatibility with postgres:// URLs (Supabase/Heroku/Render)."""
+    """Ensure SQLAlchemy 2.0 + psycopg2 compatibility with Supabase/Heroku/Render Postgres URLs."""
     if not url or not url.strip():
         return _default_db_url()
     cleaned = url.strip()
     if cleaned.startswith("postgres://"):
         cleaned = "postgresql://" + cleaned[len("postgres://"):]
+    if cleaned.startswith("postgresql://"):
+        parts = urlsplit(cleaned)
+        if parts.query:
+            filtered = [
+                (k, v)
+                for k, v in parse_qsl(parts.query, keep_blank_values=True)
+                if k.lower() not in _UNSUPPORTED_LIBPQ_PARAMS
+            ]
+            cleaned = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(filtered), parts.fragment))
     return cleaned
 
 
